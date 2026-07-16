@@ -18,7 +18,7 @@ repositories {
 }
 
 val jjwtVersion = "0.12.5"
-val testcontainersVersion = "1.19.8"
+val testcontainersVersion = "1.20.6"
 
 dependencyManagement {
     imports {
@@ -54,6 +54,9 @@ dependencies {
     compileOnly("org.projectlombok:lombok")
     annotationProcessor("org.projectlombok:lombok")
 
+    // Swagger / OpenAPI docs
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.5.0")
+
     // ===== Test dependencies =====
 
     // JUnit 5 + Mockito + Spring test utilities
@@ -68,6 +71,9 @@ dependencies {
 
     testCompileOnly("org.projectlombok:lombok")
     testAnnotationProcessor("org.projectlombok:lombok")
+
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testRuntimeOnly("com.h2database:h2")
 }
 
 tasks.withType<Test> {

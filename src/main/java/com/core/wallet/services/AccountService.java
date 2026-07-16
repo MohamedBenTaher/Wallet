@@ -2,6 +2,9 @@ package com.core.wallet.services;
 
 import com.core.wallet.entities.Account;
 import com.core.wallet.entities.Transaction;
+import com.core.wallet.exception.AccountNotFoundException;
+import com.core.wallet.exception.InsufficientFundsException;
+import com.core.wallet.exception.InvalidAmountException;
 import com.core.wallet.reporsitory.AccountRepository;
 import com.core.wallet.reporsitory.TransactionRepository;
 import org.springframework.stereotype.Service;
@@ -28,11 +31,15 @@ public class AccountService {
 
     public Account getById(String id) {
         return accountRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Account not found: " + id));
+                .orElseThrow(() -> new AccountNotFoundException(id));
     }
 
     @Transactional
     public Transaction deposit(String accountId, BigDecimal amount, String idempotencyKey) {
+        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InvalidAmountException(amount);
+        }
+
         Optional<Transaction> existing = transactionRepository.findByIdempotencyKey(idempotencyKey);
         if (existing.isPresent()) {
             return existing.get();
@@ -50,6 +57,10 @@ public class AccountService {
 
     @Transactional
     public Transaction withdraw(String accountId, BigDecimal amount, String idempotencyKey) {
+        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InvalidAmountException(amount);
+        }
+
         Optional<Transaction> existing = transactionRepository.findByIdempotencyKey(idempotencyKey);
         if (existing.isPresent()) {
             return existing.get();
@@ -57,10 +68,7 @@ public class AccountService {
 
         Account account = getById(accountId);
         if (account.getBalance().compareTo(amount) < 0) {
-            Transaction txn = new Transaction(
-                    Transaction.Type.WITHDRAW, amount, account, null, idempotencyKey);
-            txn.setStatus(Transaction.Status.FAILED);
-            return transactionRepository.save(txn);
+            throw new InsufficientFundsException(accountId, account.getBalance(), amount);
         }
 
         account.setBalance(account.getBalance().subtract(amount));

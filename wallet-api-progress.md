@@ -6,24 +6,24 @@ Check items off as you go. Each milestone maps to the spec (`wallet-api-spec.md`
 
 ## Milestone 0 — Project setup
 
-- [ ] Init Spring Boot project (Spring Initializr or manual), Gradle Kotlin DSL
-- [ ] Confirm dependencies from `build.gradle.kts` resolve, project builds
-- [ ] Postgres running locally via Docker Compose
-- [ ] App connects to Postgres on startup, no errors
-- [ ] Git repo initialized, first commit
+- [x] Init Spring Boot project (Spring Initializr or manual), Gradle Kotlin DSL
+- [x] Confirm dependencies from `build.gradle.kts` resolve, project builds
+- [x] Postgres running locally via Docker Compose (port 5433, OrbStack on 5432)
+- [x] App connects to Postgres on startup, no errors
+- [x] Git repo initialized, first commit
 
-**Done when:** `./gradlew bootRun` starts cleanly against local Postgres.
+**Done when:** `./gradlew bootRun` starts cleanly against local Postgres. ✅
 
 ---
 
 ## Milestone 1 — Entities + repositories + basic CRUD
 
-- [ ] `Account` entity: id, owner name, currency, balance, version
-- [ ] `Transaction` entity: id, type, amount, source/destination account, status, idempotency key, created_at
-- [ ] `AccountRepository`, `TransactionRepository` (Spring Data JPA)
-- [ ] `POST /accounts` — create account
-- [ ] `GET /accounts/{id}` — fetch account + balance
-- [ ] `GET /accounts/{id}/transactions` — list transactions for account
+- [x] `Account` entity: id, owner name, currency, balance, version
+- [x] `Transaction` entity: id, type, amount, source/destination account, status, idempotency key, created_at
+- [x] `AccountRepository`, `TransactionRepository` (Spring Data JPA)
+- [x] `POST /accounts` — create account
+- [x] `GET /accounts/{id}` — fetch account + balance
+- [x] `GET /accounts/{id}/transactions` — list transactions for account
 - [ ] Basic `@DataJpaTest` for repositories
 
 **Done when:** you can create an account and fetch it back via Postman/curl, and a repository test passes against a real DB.
@@ -32,10 +32,10 @@ Check items off as you go. Each milestone maps to the spec (`wallet-api-spec.md`
 
 ## Milestone 2 — Deposit/withdraw with validation + exception handling
 
-- [ ] DTOs for request/response (don't expose entities directly)
-- [ ] `POST /accounts/{id}/deposit`
-- [ ] `POST /accounts/{id}/withdraw`
-- [ ] Bean Validation on request bodies (`@NotNull`, positive amount, etc.)
+- [x] DTOs for request/response (don't expose entities directly)
+- [x] `POST /accounts/{id}/deposit`
+- [x] `POST /accounts/{id}/withdraw`
+- [x] Bean Validation on request bodies (`@NotNull`, positive amount, etc.)
 - [ ] Custom exceptions: `AccountNotFoundException`, `InsufficientFundsException`, `InvalidAmountException`
 - [ ] `@ControllerAdvice` global handler mapping exceptions → correct HTTP status + structured error body
 - [ ] Withdraw correctly rejects when balance insufficient (`422`)
@@ -47,9 +47,9 @@ Check items off as you go. Each milestone maps to the spec (`wallet-api-spec.md`
 
 ## Milestone 3 — Transfer with `@Transactional`
 
-- [ ] `POST /transfers` endpoint
-- [ ] Service method wrapped in `@Transactional`
-- [ ] Debit source + credit destination happen atomically
+- [x] `POST /transfers` endpoint
+- [x] Service method wrapped in `@Transactional`
+- [x] Debit source + credit destination happen atomically (verified manually with curl)
 - [ ] Write a test that forces a failure mid-transfer (e.g. destination account doesn't exist) and asserts the source account was NOT debited — rollback actually works
 - [ ] Transfer between two real accounts succeeds end-to-end in a test
 
@@ -59,9 +59,9 @@ Check items off as you go. Each milestone maps to the spec (`wallet-api-spec.md`
 
 ## Milestone 4 — Idempotency keys
 
-- [ ] Add `idempotency_key` column with a unique constraint on `Transaction`
-- [ ] Deposit/withdraw/transfer all accept `idempotencyKey` in the request
-- [ ] Check-before-insert logic: replaying the same key returns the original transaction's result instead of reprocessing
+- [x] Add `idempotency_key` column with a unique constraint on `Transaction`
+- [x] Deposit/withdraw/transfer all accept `idempotencyKey` in the request
+- [x] Check-before-insert logic: replaying the same key returns the original transaction's result instead of reprocessing (verified via curl)
 - [ ] Test: fire the same request twice with the same key, assert balance only changed once
 - [ ] Test: fire the same request twice with different keys, assert balance changed twice
 
@@ -71,7 +71,7 @@ Check items off as you go. Each milestone maps to the spec (`wallet-api-spec.md`
 
 ## Milestone 5 — Optimistic locking + concurrency test (the important one)
 
-- [ ] `@Version` field on `Account`
+- [x] `@Version` field on `Account`
 - [ ] Catch `OptimisticLockingFailureException` in the service layer, map to `409 Conflict`
 - [ ] Write a concurrency test: spin up N threads calling withdraw on the same account simultaneously, where the account only has enough balance for one to succeed
 - [ ] Assert: exactly one withdrawal succeeds, the rest get `409`, and the final balance is never negative
@@ -123,4 +123,4 @@ Check items off as you go. Each milestone maps to the spec (`wallet-api-spec.md`
 
 ---
 
-**Progress:** 0 / 8 milestones complete
+**Progress:** 1 / 8 milestones complete (M0 fully done; M1–M4 partially implemented, tests pending)
