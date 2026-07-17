@@ -76,7 +76,7 @@ Check items off as you go. Each milestone maps to the spec (`wallet-api-spec.md`
 - [x] Catch `OptimisticLockingFailureException` in the service layer, map to `409 Conflict`
 - [x] Write a concurrency test: spin up N threads calling withdraw on the same account simultaneously, where the account only has enough balance for one to succeed
 - [x] Assert: exactly one withdrawal succeeds, the rest get `409`, and the final balance is never negative
-- [ ] (Stretch) Try the same test without `@Version` first, watch it fail/produce a negative balance, then add locking and watch it pass — this is the most useful five minutes of the whole project
+- [x] (Stretch) Try the same test without `@Version` first, watch it fail/produce a negative balance, then add locking and watch it pass — this is the most useful five minutes of the whole project
 
 **Done when:** you've watched the race condition actually happen once, then watched your fix prevent it. Don't skip the stretch step if you can help it — reading about race conditions and seeing one are very different. ✅
 
