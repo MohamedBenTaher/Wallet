@@ -8,6 +8,7 @@ import com.core.wallet.entities.Transaction;
 import com.core.wallet.exception.GlobalExceptionHandler;
 import com.core.wallet.exception.InsufficientFundsException;
 import com.core.wallet.reporsitory.TransactionRepository;
+import com.core.wallet.security.JwtFilter;
 import com.core.wallet.services.AccountService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -46,6 +47,9 @@ class AccountControllerTest {
 
     @MockBean
     private TransactionRepository transactionRepository;
+
+    @MockBean
+    private JwtFilter jwtFilter;
 
     @Test
     void shouldReturn201WhenCreatingAccount() throws Exception {
